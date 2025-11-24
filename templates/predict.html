@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predict Student Performance - Student Analytics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #004225;
+            --secondary: #F5F5DC;
+            --accent: #FFB000;
+            --dark: #1a1a1a;
+            --light: #ffffff;
+            --gray: #666666;
+        }
+
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--secondary);
+            color: var(--dark);
+            overflow-x: hidden;
+            transition: filter 0.3s ease;
+        }
+
+
+
+        /* Header */
+        header {
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            background: rgba(0, 66, 37, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        header.scrolled {
+            background: rgba(0, 66, 37, 1);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent), #ffd700);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 15px rgba(255, 176, 0, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .logo-text {
+            color: var(--light);
+        }
+
+        .logo-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-subtitle {
+            font-size: 0.75rem;
+            color: var(--accent);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        nav {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .nav-link:hover::after {
+            width: 80%;
+        }
+
+        .nav-link:hover {
+            color: var(--accent);
+        }
+
+        .theme-toggle {
+            background: rgba(255, 176, 0, 0.2);
+            border: 2px solid var(--accent);
+            border-radius: 25px;
+            padding: 0.5rem 1.5rem;
+            color: var(--accent);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent);
+            color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding-top: 100px;
+            padding-bottom: 4rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-title {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .section-description {
+            font-size: 1.2rem;
+            color: var(--gray);
+            line-height: 1.8;
+        }
+
+        .form-card {
+            background: var(--light);
+            border-radius: 25px;
+            padding: 3rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 3rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.8rem;
+            font-size: 0.95em;
+        }
+
+        input, select {
+            padding: 1rem 1.2rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 176, 0, 0.1);
+        }
+
+        .btn-predict {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, var(--primary), #005a33);
+            color: var(--light);
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 66, 37, 0.3);
+        }
+
+        .btn-predict:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-card {
+            background: var(--light);
+            border-radius: 25px;
+            padding: 3rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: none;
+            animation: slideIn 0.5s ease;
+            transition: all 0.3s ease;
+        }
+
+        .result-card.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .result-header h2 {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .prediction-score {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .performance-badge {
+            display: inline-block;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            font-weight: 600;
+            text-align: center;
+            margin: 1.5rem auto;
+            display: block;
+            width: fit-content;
+            font-size: 1.1em;
+        }
+
+        .excellent { background: #4caf50; color: var(--light); }
+        .good { background: #2196f3; color: var(--light); }
+        .average { background: #ff9800; color: var(--light); }
+        .below-average { background: #ff5722; color: var(--light); }
+        .needs-improvement { background: #f44336; color: var(--light); }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .metric-box {
+            text-align: center;
+            padding: 1.5rem;
+            background: var(--secondary);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .metric-box:hover {
+            transform: translateY(-3px);
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .metric-label {
+            font-size: 0.9em;
+            color: var(--gray);
+            margin-top: 0.5rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #f44336;
+            color: var(--light);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            display: none;
+            text-align: center;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: var(--light);
+            padding: 4rem 2rem 2rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-section h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            color: var(--accent);
+        }
+
+        .footer-section p {
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+            transform: translateX(5px);
+        }
+
+        .footer-bottom {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .nav {
+                display: none;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header id="header">
+        <div class="header-container">
+            <div class="logo" onclick="window.location.href='/'">
+                <div class="logo-icon">📚</div>
+                <div class="logo-text">
+                    <div class="logo-title">Student Analytics</div>
+                    <div class="logo-subtitle">AI-Powered Insights</div>
+                </div>
+            </div>
+            <nav>
+                <a href="/" class="nav-link">Home</a>
+                <a href="/predict" class="nav-link active">Predict</a>
+                <a href="/analysis" class="nav-link">Analysis</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="section-header">
+                <h1 class="section-title">🎯 Predict Student Performance</h1>
+                <p class="section-description">Enter student information to predict writing score with AI-powered accuracy.</p>
+            </div>
+
+            <div class="form-card">
+                <form id="predictForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="gender">Gender</label>
+                            <select id="gender" name="gender" required>
+                                <option value="">Select Gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ethnicity">Race/Ethnicity</label>
+                            <select id="ethnicity" name="ethnicity" required>
+                                <option value="">Select Ethnicity</option>
+                                <option value="group A">Group A</option>
+                                <option value="group B">Group B</option>
+                                <option value="group C">Group C</option>
+                                <option value="group D">Group D</option>
+                                <option value="group E">Group E</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="parental_education">Parental Education</label>
+                            <select id="parental_education" name="parental_education" required>
+                                <option value="">Select Education Level</option>
+                                <option value="some high school">Some High School</option>
+                                <option value="high school">High School</option>
+                                <option value="some college">Some College</option>
+                                <option value="associate's degree">Associate's Degree</option>
+                                <option value="bachelor's degree">Bachelor's Degree</option>
+                                <option value="master's degree">Master's Degree</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="lunch">Lunch Type</label>
+                            <select id="lunch" name="lunch" required>
+                                <option value="">Select Lunch Type</option>
+                                <option value="standard">Standard</option>
+                                <option value="free/reduced">Free/Reduced</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="test_prep">Test Preparation Course</label>
+                            <select id="test_prep" name="test_prep" required>
+                                <option value="">Select Status</option>
+                                <option value="completed">Completed</option>
+                                <option value="none">None</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="math_score">Math Score (0-100)</label>
+                            <input type="number" id="math_score" name="math_score" min="0" max="100" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reading_score">Reading Score (0-100)</label>
+                            <input type="number" id="reading_score" name="reading_score" min="0" max="100" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-predict" id="submitBtn">
+                        🔮 Predict Performance
+                    </button>
+                </form>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 1rem; color: var(--gray);">Analyzing data...</p>
+                </div>
+
+                <div class="error-message" id="errorMessage"></div>
+            </div>
+
+            <div class="result-card" id="resultCard">
+                <div class="result-header">
+                    <h2>📊 Prediction Results</h2>
+                </div>
+
+                <div style="text-align: center;">
+                    <div style="font-size: 1.2em; color: var(--gray); margin-bottom: 1rem;">
+                        Predicted Writing Score
+                    </div>
+                    <div class="prediction-score" id="predictedScore">--</div>
+                    <div class="performance-badge" id="performanceBadge">--</div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <div class="metric-value" id="avgScore">--</div>
+                        <div class="metric-label">Average Score</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-value" id="mathScore">--</div>
+                        <div class="metric-label">Math Score</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-value" id="readingScore">--</div>
+                        <div class="metric-label">Reading Score</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>About Platform</h3>
+                <p>An AI-powered analytics platform designed to help educators predict student performance, identify learning gaps, and deliver personalized educational strategies.</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul class="footer-links">
+                    <li><a href="/">→ Home</a></li>
+                    <li><a href="/predict">→ Prediction Tool</a></li>
+                    <li><a href="/analysis">→ Analytics Dashboard</a></li>
+                    <li><a href="#features">→ Features</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Technology</h3>
+                <ul class="footer-links">
+                    <li><a href="#">→ Machine Learning Models</a></li>
+                    <li><a href="#">→ Data Processing</a></li>
+                    <li><a href="#">→ Privacy & Security</a></li>
+                    <li><a href="#">→ API Documentation</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p>📧 info@studentanalytics.ai</p>
+                <p>📱 +1 (555) 123-4567</p>
+                <p>📍 Education Tech Hub, Innovation District</p>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2025 Student Performance Analytics. All rights reserved. | Built with ❤️ for Education Excellence</p>
+        </div>
+    </footer>
+
+    <script>
+        // Theme Toggle
+        function initTheme() {
+            const savedTheme = localStorage.getItem('darkMode');
+            const isDark = savedTheme === 'true';
+            if (isDark) {
+                document.body.classList.add('dark');
+                document.getElementById('themeToggle').textContent = '☀️ Light Mode';
+            }
+        }
+            const body = document.body;
+            const isDark = body.style.filter === 'invert(1)';
+            body.style.filter = isDark ? '' : 'invert(1)';
+            body.style.transition = 'filter 0.3s ease';
+
+        // Header scroll effect
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('header');
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        initTheme();
+
+
+
+        document.getElementById('predictForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                gender: document.getElementById('gender').value,
+                ethnicity: document.getElementById('ethnicity').value,
+                parental_education: document.getElementById('parental_education').value,
+                lunch: document.getElementById('lunch').value,
+                test_prep: document.getElementById('test_prep').value,
+                math_score: document.getElementById('math_score').value,
+                reading_score: document.getElementById('reading_score').value
+            };
+
+            // Show loading
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('errorMessage').classList.remove('show');
+            document.getElementById('resultCard').classList.remove('show');
+
+            try {
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+                       
+
+
+                if (data.success) {
+                    // Display results
+                    document.getElementById('predictedScore').textContent = data.predicted_writing_score;
+                    document.getElementById('avgScore').textContent = data.average_score;
+                    document.getElementById('mathScore').textContent = formData.math_score;
+                    document.getElementById('readingScore').textContent = formData.reading_score;
+                    
+                    const badge = document.getElementById('performanceBadge');
+                    badge.textContent = data.performance_category;
+                    badge.className = 'performance-badge ' + data.performance_category.toLowerCase().replace(' ', '-');
+                    
+                    document.getElementById('resultCard').classList.add('show');
+                    
+                    // Scroll to results
+                    document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    throw new Error(data.error || 'Prediction failed');
+                }
+            } catch (error) {
+                document.getElementById('errorMessage').textContent = '❌ ' + error.message;
+                document.getElementById('errorMessage').classList.add('show');
+            } finally {
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('submitBtn').disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
