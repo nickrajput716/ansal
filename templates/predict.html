@@ -15,7 +15,6 @@
             --gray: #666666;
         }
 
-
         * {
             margin: 0;
             padding: 0;
@@ -30,9 +29,6 @@
             transition: filter 0.3s ease;
         }
 
-
-
-        /* Header */
         header {
             position: fixed;
             width: 100%;
@@ -141,24 +137,6 @@
             color: var(--accent);
         }
 
-        .theme-toggle {
-            background: rgba(255, 176, 0, 0.2);
-            border: 2px solid var(--accent);
-            border-radius: 25px;
-            padding: 0.5rem 1.5rem;
-            color: var(--accent);
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-weight: 600;
-        }
-
-        .theme-toggle:hover {
-            background: var(--accent);
-            color: var(--primary);
-            transform: scale(1.05);
-        }
-
-        /* Main Content */
         .main-content {
             padding-top: 100px;
             padding-bottom: 4rem;
@@ -393,7 +371,6 @@
             display: block;
         }
 
-        /* Footer */
         footer {
             background: var(--dark);
             color: var(--light);
@@ -453,9 +430,8 @@
             color: rgba(255, 255, 255, 0.5);
         }
 
-        /* Responsive */
         @media (max-width: 968px) {
-            .nav {
+            nav {
                 display: none;
             }
 
@@ -649,20 +625,11 @@
     </footer>
 
     <script>
-        // Theme Toggle
-        function initTheme() {
-            const savedTheme = localStorage.getItem('darkMode');
-            const isDark = savedTheme === 'true';
-            if (isDark) {
-                document.body.classList.add('dark');
-                document.getElementById('themeToggle').textContent = '☀️ Light Mode';
-            }
-        }
-            const body = document.body;
+
+                    const body = document.body;
             const isDark = body.style.filter === 'invert(1)';
             body.style.filter = isDark ? '' : 'invert(1)';
             body.style.transition = 'filter 0.3s ease';
-
         // Header scroll effect
         window.addEventListener('scroll', () => {
             const header = document.getElementById('header');
@@ -673,22 +640,12 @@
             }
         });
 
-        initTheme();
-
-
-
+        // FIXED: Single event listener with proper form handling
         document.getElementById('predictForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             
-            const formData = {
-                gender: document.getElementById('gender').value,
-                ethnicity: document.getElementById('ethnicity').value,
-                parental_education: document.getElementById('parental_education').value,
-                lunch: document.getElementById('lunch').value,
-                test_prep: document.getElementById('test_prep').value,
-                math_score: document.getElementById('math_score').value,
-                reading_score: document.getElementById('reading_score').value
-            };
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
 
             // Show loading
             document.getElementById('loading').classList.add('show');
@@ -699,33 +656,29 @@
             try {
                 const response = await fetch('/api/predict', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(formData)
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
                 });
 
-                const data = await response.json();
-                       
+                const result = await response.json();
 
-
-                if (data.success) {
+                if (result.success) {
                     // Display results
-                    document.getElementById('predictedScore').textContent = data.predicted_writing_score;
-                    document.getElementById('avgScore').textContent = data.average_score;
-                    document.getElementById('mathScore').textContent = formData.math_score;
-                    document.getElementById('readingScore').textContent = formData.reading_score;
+                    document.getElementById('predictedScore').textContent = result.predicted_writing_score;
+                    document.getElementById('avgScore').textContent = result.average_score;
+                    document.getElementById('mathScore').textContent = data.math_score;
+                    document.getElementById('readingScore').textContent = data.reading_score;
                     
                     const badge = document.getElementById('performanceBadge');
-                    badge.textContent = data.performance_category;
-                    badge.className = 'performance-badge ' + data.performance_category.toLowerCase().replace(' ', '-');
+                    badge.textContent = result.performance_category;
+                    badge.className = 'performance-badge ' + result.performance_category.toLowerCase().replace(' ', '-');
                     
                     document.getElementById('resultCard').classList.add('show');
                     
                     // Scroll to results
                     document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
                 } else {
-                    throw new Error(data.error || 'Prediction failed');
+                    throw new Error(result.error || 'Prediction failed');
                 }
             } catch (error) {
                 document.getElementById('errorMessage').textContent = '❌ ' + error.message;
@@ -738,3 +691,4 @@
     </script>
 </body>
 </html>
+

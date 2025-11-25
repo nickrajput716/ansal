@@ -3,9 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Performance Analysis - Student Analytics</title>
+    <title>Student Analysis - Student Analytics</title>
+
+    <!-- Google Font -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
     <style>
         :root {
             --primary: #004225;
@@ -15,7 +20,6 @@
             --light: #ffffff;
             --gray: #666666;
         }
-
 
         * {
             margin: 0;
@@ -28,11 +32,8 @@
             background: var(--secondary);
             color: var(--dark);
             overflow-x: hidden;
-            transition: filter 0.3s ease;
         }
 
-
-        /* Header */
         header {
             position: fixed;
             width: 100%;
@@ -141,31 +142,13 @@
             color: var(--accent);
         }
 
-        .theme-toggle {
-            background: rgba(255, 176, 0, 0.2);
-            border: 2px solid var(--accent);
-            border-radius: 25px;
-            padding: 0.5rem 1.5rem;
-            color: var(--accent);
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-weight: 600;
-        }
-
-        .theme-toggle:hover {
-            background: var(--accent);
-            color: var(--primary);
-            transform: scale(1.05);
-        }
-
-        /* Main Content */
         .main-content {
             padding-top: 100px;
             padding-bottom: 4rem;
         }
 
         .container {
-            max-width: 1200px;
+            max-width: 1150px;
             margin: 0 auto;
             padding: 0 2rem;
         }
@@ -188,7 +171,7 @@
             line-height: 1.8;
         }
 
-        .input-card {
+        .form-card {
             background: var(--light);
             border-radius: 25px;
             padding: 3rem;
@@ -199,7 +182,7 @@
 
         .form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            grid-template-columns: repeat(3, 1fr);
             gap: 2rem;
             margin-bottom: 2rem;
         }
@@ -254,202 +237,81 @@
             box-shadow: 0 10px 25px rgba(0, 66, 37, 0.3);
         }
 
-        .btn-analyze:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .analysis-container {
-            display: none;
-        }
-
-        .analysis-container.show {
-            display: block;
-        }
-
-        .info-card {
+        .result-card {
             background: var(--light);
             border-radius: 25px;
             padding: 3rem;
             box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            margin-bottom: 3rem;
-            transition: all 0.3s ease;
+            display: none;
+            animation: slideIn 0.5s ease;
         }
 
-        .student-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+        .result-card.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-header {
+            text-align: center;
             margin-bottom: 2rem;
-            flex-wrap: wrap;
-            gap: 1rem;
         }
 
-        .student-name {
+        .result-header h2 {
             font-size: 2rem;
-            font-weight: 700;
             color: var(--primary);
+            font-weight: 700;
         }
 
-        .info-grid {
+        .scores {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            margin-top: 1.5rem;
-        }
-
-        .info-item {
-            padding: 1.5rem;
-            background: var(--secondary);
-            border-radius: 12px;
-        }
-
-        .info-label {
-            font-size: 0.85em;
-            color: var(--gray);
-            margin-bottom: 0.5rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .info-value {
-            font-size: 1.1em;
-            font-weight: 600;
-            color: var(--dark);
-        }
-
-        .scores-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(3, 1fr);
             gap: 2rem;
-            margin-bottom: 3rem;
+            margin: 2.5rem 0;
         }
 
         .score-box {
-            text-align: center;
             padding: 2rem;
-            border-radius: 15px;
-            color: var(--light);
+            text-align: center;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
             transition: all 0.3s ease;
         }
-
-        .score-box:nth-child(1) { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
-        .score-box:nth-child(2) { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
-        .score-box:nth-child(3) { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
 
         .score-box:hover {
             transform: translateY(-5px);
-            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
         }
 
         .score-value {
-            font-size: 3rem;
-            font-weight: 700;
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
         }
 
         .score-label {
-            font-size: 0.9em;
-            margin-top: 0.8rem;
-            opacity: 0.9;
-        }
-
-        .chart-card {
-            background: var(--light);
-            border-radius: 25px;
-            padding: 3rem;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            margin-bottom: 3rem;
-            transition: all 0.3s ease;
-        }
-
-        .chart-title {
-            font-size: 1.5rem;
-            font-weight: 600;
-            color: var(--primary);
-            margin-bottom: 2rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+            opacity: 0.95;
         }
 
         .chart-container {
-            position: relative;
-            height: 300px;
-        }
-
-        .stats-card {
-            background: var(--light);
-            border-radius: 25px;
-            padding: 3rem;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-        }
-
-        .recommendations {
             margin-top: 3rem;
-        }
-
-        .recommendations h3 {
-            color: var(--primary);
-            margin-bottom: 1.5rem;
-            font-size: 1.5rem;
-            font-weight: 600;
-        }
-
-        .recommendation-list {
-            list-style: none;
-        }
-
-        .recommendation-list li {
-            padding: 1rem;
             background: var(--secondary);
-            border-left: 4px solid var(--accent);
-            margin-bottom: 1rem;
-            border-radius: 8px;
-            transition: all 0.3s ease;
+            padding: 2rem;
+            border-radius: 18px;
         }
 
-        .recommendation-list li:hover {
-            transform: translateX(5px);
-        }
-
-        .loading {
-            text-align: center;
-            padding: 4rem;
-            display: none;
-        }
-
-        .loading.show {
-            display: block;
-        }
-
-        .spinner {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid var(--accent);
-            border-radius: 50%;
-            width: 50px;
-            height: 50px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .error-message {
-            background: #f44336;
-            color: var(--light);
-            padding: 1rem;
-            border-radius: 12px;
-            margin-bottom: 2rem;
-            display: none;
-            text-align: center;
-        }
-
-        .error-message.show {
-            display: block;
-        }
-
-        /* Footer */
         footer {
             background: var(--dark);
             color: var(--light);
@@ -509,9 +371,8 @@
             color: rgba(255, 255, 255, 0.5);
         }
 
-        /* Responsive */
         @media (max-width: 968px) {
-            .nav {
+            nav {
                 display: none;
             }
 
@@ -519,7 +380,7 @@
                 grid-template-columns: 1fr;
             }
 
-            .scores-grid {
+            .scores {
                 grid-template-columns: 1fr;
             }
 
@@ -529,6 +390,7 @@
         }
     </style>
 </head>
+
 <body>
     <header id="header">
         <div class="header-container">
@@ -551,15 +413,15 @@
         <div class="container">
             <div class="section-header">
                 <h1 class="section-title">📊 Student Performance Analysis</h1>
-                <p class="section-description">Enter student information to view comprehensive analysis and personalized insights.</p>
+                <p class="section-description">Track and analyze student performance trends over time with comprehensive insights.</p>
             </div>
 
-            <div class="input-card">
+            <div class="form-card">
                 <form id="analysisForm">
                     <div class="form-grid">
                         <div class="form-group">
                             <label for="name">Student Name</label>
-                            <input type="text" id="name" name="name" placeholder="Enter student name" required>
+                            <input type="text" id="name" name="name" required>
                         </div>
 
                         <div class="form-group">
@@ -587,10 +449,8 @@
                             <label for="parental_education">Parental Education</label>
                             <select id="parental_education" name="parental_education" required>
                                 <option value="">Select Education Level</option>
-                                <option value="some high school">Some High School</option>
                                 <option value="high school">High School</option>
                                 <option value="some college">Some College</option>
-                                <option value="associate's degree">Associate's Degree</option>
                                 <option value="bachelor's degree">Bachelor's Degree</option>
                                 <option value="master's degree">Master's Degree</option>
                             </select>
@@ -630,68 +490,36 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="btn-analyze" id="analyzeBtn">
+                    <button type="submit" class="btn-analyze">
                         📊 Analyze Performance
                     </button>
                 </form>
-
-                <div class="error-message" id="errorMessage"></div>
             </div>
 
-            <div class="loading" id="loading">
-                <div class="spinner"></div>
-                <p style="margin-top: 1rem; color: var(--gray);">Analyzing student performance...</p>
-            </div>
-
-            <div class="analysis-container" id="analysisContainer">
-                <div class="info-card">
-                    <div class="student-header">
-                        <div class="student-name" id="displayStudentName"></div>
-                    </div>
-
-                    <div class="info-grid" id="studentInfo"></div>
+            <div class="result-card" id="result">
+                <div class="result-header">
+                    <h2 id="studentName">Student Performance Overview</h2>
                 </div>
 
-                <div class="info-card">
-                    <h2 style="color: var(--primary); margin-bottom: 2rem; font-size: 1.5rem; font-weight: 600;">Current Performance</h2>
-                    <div class="scores-grid">
-                        <div class="score-box">
-                            <div class="score-value" id="mathScore">--</div>
-                            <div class="score-label">Math Score</div>
-                        </div>
-                        <div class="score-box">
-                            <div class="score-value" id="readingScore">--</div>
-                            <div class="score-label">Reading Score</div>
-                        </div>
-                        <div class="score-box">
-                            <div class="score-value" id="writingScore">--</div>
-                            <div class="score-label">Writing Score</div>
-                        </div>
+                <div class="scores">
+                    <div class="score-box">
+                        <div class="score-value" id="mathScore">--</div>
+                        <div class="score-label">Math</div>
+                    </div>
+
+                    <div class="score-box">
+                        <div class="score-value" id="readingScore">--</div>
+                        <div class="score-label">Reading</div>
+                    </div>
+
+                    <div class="score-box">
+                        <div class="score-value" id="writingScore">--</div>
+                        <div class="score-label">Writing</div>
                     </div>
                 </div>
 
-                <div class="chart-card">
-                    <h2 class="chart-title">📈 Performance Trend (Last 6 Months)</h2>
-                    <div class="chart-container">
-                        <canvas id="trendChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="chart-card">
-                    <h2 class="chart-title">📊 Subject Comparison</h2>
-                    <div class="chart-container">
-                        <canvas id="comparisonChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="stats-card">
-                    <h2 style="color: var(--primary); margin-bottom: 2rem; font-size: 1.5rem; font-weight: 600;">📋 Performance Summary</h2>
-                    <div class="info-grid" id="statistics"></div>
-
-                    <div class="recommendations">
-                        <h3>💡 Recommendations</h3>
-                        <ul class="recommendation-list" id="recommendationsList"></ul>
-                    </div>
+                <div class="chart-container">
+                    <canvas id="chart"></canvas>
                 </div>
             </div>
         </div>
@@ -738,22 +566,9 @@
     </footer>
 
     <script>
-        let trendChart = null;
-        let comparisonChart = null;
-
-        // Theme Toggle
-        function initTheme() {
-            const savedTheme = localStorage.getItem('darkMode');
-            const isDark = savedTheme === 'true';
-            if (isDark) {
-                document.body.classList.add('dark');
-                document.getElementById('themeToggle').textContent = '☀️ Light Mode';
-            }
-        }
-
-
-               
-            const body = document.body;
+        let chart = null;
+        
+                    const body = document.body;
             const isDark = body.style.filter === 'invert(1)';
             body.style.filter = isDark ? '' : 'invert(1)';
             body.style.transition = 'filter 0.3s ease';
@@ -768,208 +583,95 @@
             }
         });
 
-        initTheme();
-
         document.getElementById('analysisForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+
+            const data = Object.fromEntries(new FormData(e.target));
             
-            const formData = {
-                name: document.getElementById('name').value,
-                gender: document.getElementById('gender').value,
-                ethnicity: document.getElementById('ethnicity').value,
-                parental_education: document.getElementById('parental_education').value,
-                lunch: document.getElementById('lunch').value,
-                test_prep: document.getElementById('test_prep').value,
-                math_score: document.getElementById('math_score').value,
-                reading_score: document.getElementById('reading_score').value,
-                writing_score: document.getElementById('writing_score').value
-            };
+            const response = await fetch('/api/student_performance', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
 
-            document.getElementById('loading').classList.add('show');
-            document.getElementById('analysisContainer').classList.remove('show');
-            document.getElementById('errorMessage').classList.remove('show');
-            document.getElementById('analyzeBtn').disabled = true;
+            const result = await response.json();
 
-            try {
-                const response = await fetch('/api/student_performance', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
+            if (result.success) {
+                document.getElementById('studentName').textContent = result.student_info.name + ' - Performance Overview';
+                document.getElementById('mathScore').textContent = result.current_scores.math;
+                document.getElementById('readingScore').textContent = result.current_scores.reading;
+                document.getElementById('writingScore').textContent = result.current_scores.writing;
+
+                if (chart) chart.destroy();
+
+                chart = new Chart(document.getElementById('chart'), {
+                    type: 'line',
+                    data: {
+                        labels: result.history.map(h => h.month),
+                        datasets: [
+                            { 
+                                label: 'Math', 
+                                data: result.history.map(h => h.math), 
+                                borderColor: '#f093fb', 
+                                backgroundColor: 'rgba(240, 147, 251, 0.1)',
+                                tension: 0.4,
+                                borderWidth: 3
+                            },
+                            { 
+                                label: 'Reading', 
+                                data: result.history.map(h => h.reading), 
+                                borderColor: '#4facfe', 
+                                backgroundColor: 'rgba(79, 172, 254, 0.1)',
+                                tension: 0.4,
+                                borderWidth: 3
+                            },
+                            { 
+                                label: 'Writing', 
+                                data: result.history.map(h => h.writing), 
+                                borderColor: '#43e97b', 
+                                backgroundColor: 'rgba(67, 233, 123, 0.1)',
+                                tension: 0.4,
+                                borderWidth: 3
+                            }
+                        ]
                     },
-                    body: JSON.stringify(formData)
+                    options: { 
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top',
+                                labels: {
+                                    font: {
+                                        size: 14,
+                                        weight: 600
+                                    },
+                                    padding: 20
+                                }
+                            }
+                        },
+                        scales: { 
+                            y: { 
+                                beginAtZero: true, 
+                                max: 100,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
                 });
 
-                const data = await response.json();
-
-                if (data.success) {
-                    displayStudentData(data);
-                    document.getElementById('analysisContainer').classList.add('show');
-                    document.getElementById('analysisContainer').scrollIntoView({ behavior: 'smooth' });
-                } else {
-                    throw new Error(data.error || 'Analysis failed');
-                }
-            } catch (error) {
-                document.getElementById('errorMessage').textContent = '❌ ' + error.message;
-                document.getElementById('errorMessage').classList.add('show');
-            } finally {
-                document.getElementById('loading').classList.remove('show');
-                document.getElementById('analyzeBtn').disabled = false;
+                document.getElementById('result').classList.add('show');
+                document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
             }
         });
-
-        function displayStudentData(data) {
-            // Display student name
-            document.getElementById('displayStudentName').textContent = data.student_info.name;
-
-            // Display student info
-            const infoHtml = `
-                <div class="info-item">
-                    <div class="info-label">Gender</div>
-                    <div class="info-value">${data.student_info.gender}</div>
-                </div>
-                <div class="info-item">
-                    <div class="info-label">Ethnicity</div>
-                    <div class="info-value">${data.student_info.ethnicity}</div>
-                </div>
-                <div class="info-item">
-                    <div class="info-label">Parental Education</div>
-                    <div class="info-value">${data.student_info.parental_education}</div>
-                </div>
-                <div class="info-item">
-                    <div class="info-label">Lunch</div>
-                    <div class="info-value">${data.student_info.lunch}</div>
-                </div>
-                <div class="info-item">
-                    <div class="info-label">Test Prep</div>
-                    <div class="info-value">${data.student_info.test_prep}</div>
-                </div>
-            `;
-            document.getElementById('studentInfo').innerHTML = infoHtml;
-
-            // Display current scores
-            document.getElementById('mathScore').textContent = data.current_scores.math;
-            document.getElementById('readingScore').textContent = data.current_scores.reading;
-            document.getElementById('writingScore').textContent = data.current_scores.writing;
-
-            // Display statistics
-            const statsHtml = `
-                <div class="info-item">
-                    <div class="info-label">Average Score</div>
-                    <div class="info-value">${data.statistics.average}</div>
-                </div>
-                <div class="info-item">
-                    <div class="info-label">Highest Score</div>
-                    <div class="info-value">${data.statistics.highest}</div>
-                </div>
-                <div class="info-item">
-                    <div class="info-label">Lowest Score</div>
-                    <div class="info-value">${data.statistics.lowest}</div>
-                </div>
-                <div class="info-item">
-                    <div class="info-label">Performance Category</div>
-                    <div class="info-value">${data.statistics.performance_category}</div>
-                </div>
-            `;
-            document.getElementById('statistics').innerHTML = statsHtml;
-
-            // Display recommendations
-            const recsHtml = data.statistics.recommendations
-                .map(rec => `<li>${rec}</li>`)
-                .join('');
-            document.getElementById('recommendationsList').innerHTML = recsHtml;
-
-            // Create charts
-            createTrendChart(data.history);
-            createComparisonChart(data.current_scores);
-        }
-
-        function createTrendChart(history) {
-            const ctx = document.getElementById('trendChart').getContext('2d');
-            
-            if (trendChart) {
-                trendChart.destroy();
-            }
-
-            trendChart = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: history.map(h => h.month),
-                    datasets: [
-                        {
-                            label: 'Math',
-                            data: history.map(h => h.math),
-                            borderColor: '#f093fb',
-                            backgroundColor: 'rgba(240, 147, 251, 0.1)',
-                            tension: 0.4
-                        },
-                        {
-                            label: 'Reading',
-                            data: history.map(h => h.reading),
-                            borderColor: '#4facfe',
-                            backgroundColor: 'rgba(79, 172, 254, 0.1)',
-                            tension: 0.4
-                        },
-                        {
-                            label: 'Writing',
-                            data: history.map(h => h.writing),
-                            borderColor: '#43e97b',
-                            backgroundColor: 'rgba(67, 233, 123, 0.1)',
-                            tension: 0.4
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'bottom'
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            max: 100
-                        }
-                    }
-                }
-            });
-        }
-
-        function createComparisonChart(scores) {
-            const ctx = document.getElementById('comparisonChart').getContext('2d');
-            
-            if (comparisonChart) {
-                comparisonChart.destroy();
-            }
-
-            comparisonChart = new Chart(ctx, {
-                type: 'radar',
-                data: {
-                    labels: ['Math', 'Reading', 'Writing'],
-                    datasets: [{
-                        label: 'Current Performance',
-                        data: [scores.math, scores.reading, scores.writing],
-                        backgroundColor: 'rgba(102, 126, 234, 0.2)',
-                        borderColor: '#667eea',
-                        pointBackgroundColor: '#667eea',
-                        pointBorderColor: '#fff',
-                        pointHoverBackgroundColor: '#fff',
-                        pointHoverBorderColor: '#667eea'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        r: {
-                            beginAtZero: true,
-                            max: 100
-                        }
-                    }
-                }
-            });
-        }
     </script>
 </body>
 </html>
